@@ -1,39 +1,39 @@
 # Microservices LAB (Node.js + MySQL)
 
-ร้านค้าออนไลน์ขนาดเล็กแบบ Microservices โดยมี API Gateway (`:8080`) เป็นทางเข้าเดียว
+A small online shop built as microservices, with an API Gateway (`:8080`) as the only entry point.
 
-| Service | Port | ฐานข้อมูล |
+| Service | Port | Database |
 | --- | --- | --- |
-| gateway | 8080 | ไม่มี |
+| gateway | 8080 | none |
 | product-service | 3001 | product_db |
 | cart-service | 3002 | cart_db |
 | order-service | 3003 | order_db |
 
-## รันด้วย Docker Compose
+## Run with Docker Compose
 
-ต้องมี Docker Desktop และ Node.js 20 ขึ้นไป
+Requires Docker Desktop and Node.js 20 or newer.
 
 ```bash
 docker compose up -d --build
-docker compose ps          # รอจนทุกตัวเป็น healthy
-node tests/e2e.mjs         # 26 passed = ครบทุก Level
+docker compose ps          # wait until every container is healthy
+node tests/e2e.mjs         # 26 passed = all levels complete
 ```
 
-## รันบน Windows ด้วยการดับเบิลคลิก
+## Run on Windows with a double-click
 
-`run-lab.bat` จะเปิดระบบ รัน `tests/e2e.mjs` แล้วทดลอง Step 5.6 ทั้ง 5 ข้อ ผลถูกเก็บในโฟลเดอร์ `results/`
+`run-lab.bat` starts the system, runs `tests/e2e.mjs`, then runs the 5 experiments of Step 5.6. Results are saved in `results/`.
 
-- ถ้า Docker เปิดอยู่ จะรันด้วย Docker Compose
-- ถ้าไม่มี Docker จะรันบนเครื่องโดยตรงและใช้ MySQL ในเครื่อง (ครั้งแรกจะถามรหัส root เพื่อสร้างฐานข้อมูล)
+- If Docker is running, it uses Docker Compose.
+- If Docker is not installed, it runs the services directly with the local MySQL (the first run asks for the root password to create the databases).
 
-## สิ่งที่ปรับจาก starter kit
+## Changes from the starter kit
 
-- พอร์ต MySQL ฝั่งเครื่องเปลี่ยนจาก 3307 เป็น 13306 เพื่อไม่ให้ชนกับโปรแกรมอื่น
-- เพิ่ม `allowPublicKeyRetrieval: true` ใน `db.js` เพราะ mysql2 3.26 ขึ้นไปต้องระบุเองเมื่อไม่ใช้ TLS (ใช้เฉพาะเครือข่าย Docker ภายใน)
-- Cart เรียก Product ด้วย timeout 600 ms และ retry 1 ครั้ง เพื่อให้ตอบ `degraded: true` ได้ทันก่อน Order และ Gateway หมดเวลา
+- The MySQL host port is 13306 instead of 3307, to avoid a clash with another program.
+- `db.js` sets `allowPublicKeyRetrieval: true`, because mysql2 3.26 and later requires it when TLS is not used (private Docker network only).
+- Cart calls Product with a 600 ms timeout and 1 retry, so it can answer with `degraded: true` before Order and the Gateway time out.
 
-## บัญชีทดสอบ
+## Demo accounts
 
-`alice / alice123`, `bob / bob123` (user) และ `admin / admin123` (admin)
+`alice / alice123`, `bob / bob123` (user) and `admin / admin123` (admin)
 
-ตัวอย่างคำขอทั้งหมดอยู่ใน `postman_collection.json`
+All sample requests are in `postman_collection.json`.
