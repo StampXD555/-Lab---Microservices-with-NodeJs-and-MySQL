@@ -1,0 +1,42 @@
+{
+  "info": {
+    "name": "Microservices Lab",
+    "description": "Run the three login requests first; they store the tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "bobToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "productId", "value": "2" },
+    { "key": "orderId", "value": "1" }
+  ],
+  "item": [
+    { "name": "Login alice", "event": [ { "listen": "test", "script": { "exec": [ "pm.collectionVariables.set('token', pm.response.json().accessToken);" ] } } ], "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"username\":\"alice\",\"password\":\"alice123\"}" } } },
+    { "name": "Login bob", "event": [ { "listen": "test", "script": { "exec": [ "pm.collectionVariables.set('bobToken', pm.response.json().accessToken);" ] } } ], "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"username\":\"bob\",\"password\":\"bob123\"}" } } },
+    { "name": "Login admin", "event": [ { "listen": "test", "script": { "exec": [ "pm.collectionVariables.set('adminToken', pm.response.json().accessToken);" ] } } ], "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"admin123\"}" } } },
+    { "name": "Who am I", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ] } },
+    { "name": "Health (all services)", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Liveness", "request": { "method": "GET", "url": "{{baseUrl}}/healthz" } },
+
+    { "name": "List products", "request": { "method": "GET", "url": "{{baseUrl}}/api/products?q=&limit=20&offset=0" } },
+    { "name": "Get product", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" } },
+    { "name": "Create product (admin)", "event": [ { "listen": "test", "script": { "exec": [ "if (pm.response.code === 201) pm.collectionVariables.set('productId', pm.response.json().id);" ] } } ], "request": { "method": "POST", "url": "{{baseUrl}}/api/products", "header": [ { "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"name\":\"Webcam\",\"price\":1590,\"stock\":10}" } } },
+    { "name": "Update product (admin)", "request": { "method": "PUT", "url": "{{baseUrl}}/api/products/{{productId}}", "header": [ { "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"stock\":8}" } } },
+
+    { "name": "Add to cart", "request": { "method": "POST", "url": "{{baseUrl}}/api/cart/items", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"productId\":{{productId}},\"qty\":2}" } } },
+    { "name": "Get cart", "request": { "method": "GET", "url": "{{baseUrl}}/api/cart", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ] } },
+    { "name": "Change quantity", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/cart/items/{{productId}}", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"qty\":1}" } } },
+    { "name": "Remove cart item", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cart/items/{{productId}}", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ] } },
+    { "name": "Empty cart", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cart", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ] } },
+
+    { "name": "Place order", "event": [ { "listen": "test", "script": { "exec": [ "if (pm.response.code === 201) pm.collectionVariables.set('orderId', pm.response.json().id);" ] } } ], "request": { "method": "POST", "url": "{{baseUrl}}/api/orders", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Idempotency-Key", "value": "demo-key-001" } ] } },
+    { "name": "Place order (payment fails)", "request": { "method": "POST", "url": "{{baseUrl}}/api/orders", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "X-Simulate-Payment", "value": "fail" } ] } },
+    { "name": "List orders", "request": { "method": "GET", "url": "{{baseUrl}}/api/orders", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ] } },
+    { "name": "Get order", "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/{{orderId}}", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ] } },
+    { "name": "Cancel order", "request": { "method": "POST", "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ] } },
+
+    { "name": "Delete product (admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/products/{{productId}}", "header": [ { "key": "Authorization", "value": "Bearer {{adminToken}}" } ] } }
+  ]
+}
